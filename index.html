@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Horas Complementarias</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        header h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--success);
+        }
+        
+        .instructions h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        /* Contenedor principal con 2 columnas arriba y 1 abajo */
+        .calculator-grid {
+            display: grid;
+            grid-template-areas: 
+                "input basic"
+                "advanced advanced";
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator-grid {
+                grid-template-areas: 
+                    "input"
+                    "basic"
+                    "advanced";
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section {
+            grid-area: input;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .basic-results-section {
+            grid-area: basic;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .advanced-results-section {
+            grid-area: advanced;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            display: none; /* Oculto por defecto */
+        }
+        
+        .section-title {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--secondary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus, select:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .checkbox-group input {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .checkbox-group label {
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+        
+        .calculate-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .result-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: var(--light);
+        }
+        
+        .result-label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+        
+        .bar-container {
+            margin-top: 10px;
+            height: 20px;
+            background-color: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+        
+        .bar-value {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .max-limit {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 25px;
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .alert h3 {
+            margin-bottom: 8px;
+            color: #856404;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .highlight {
+            background-color: #e8f4fc;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        /* Estilos para la sección avanzada (contratos anteriores a 2023) */
+        .advanced-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .advanced-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .advanced-column {
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #e8f4fc;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .advanced-column .result-label {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+        
+        .advanced-column .result-value {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+        }
+        
+        .result-percentage {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .result-contrato {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .hours-realized-2024 {
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #e8f4fc;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .hours-realized-2024 .result-value {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> Calculadora de Horas Complementarias</h1>
+            <p>Calcula tus horas complementarias, consolidación y límites según la normativa laboral</p>
+        </header>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Instrucciones</h3>
+            <ul>
+                <li>Introduce el número de horas anuales de tu contrato y las horas complementarias realizadas.</li>
+                <li>Indica si tu contrato es anterior al 1 de noviembre de 2023.</li>
+                <li>La calculadora determinará automáticamente los límites de horas que puedes realizar.</li>
+            </ul>
+        </div>
+        
+        <div class="calculator-grid">
+            <!-- Columna 1: Datos de Entrada -->
+            <div class="input-section">
+                <h2 class="section-title"><i class="fas fa-edit"></i> Datos de Entrada</h2>
+                
+                <div class="form-group">
+                    <label for="horasAnuales">Número de Horas Anuales en contrato</label>
+                    <input type="number" id="horasAnuales" min="0" max="1792" value="900">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="contratoAnterior">
+                        <label for="contratoAnterior">Contrato anterior al 1 de noviembre de 2023</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="horasComplementarias">Horas Complementarias realizadas</label>
+                    <input type="number" id="horasComplementarias" min="0" value="0">
+                </div>
+                
+                <button class="calculate-btn" id="calcular">
+                    <i class="fas fa-calculator"></i> Calcular
+                </button>
+            </div>
+            
+            <!-- Columna 2: Resultados Básicos -->
+            <div class="basic-results-section">
+                <h2 class="section-title"><i class="fas fa-chart-bar"></i> Resultados Básicos</h2>
+                
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-label">Jornada semanal actual</div>
+                        <div class="result-value" id="jornadaSemanal">21.89 h/semana</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label">Horas que se pueden consolidar (20%)</div>
+                        <div class="result-value" id="horasConsolidar">60 h</div>
+                    </div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-label">Nuevo contrato anual</div>
+                    <div class="result-value" id="nuevoContrato">1045 h</div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-label">Nueva jornada semanal</div>
+                    <div class="result-value" id="nuevaJornada">23.22 h/semana</div>
+                </div>
+            </div>
+            
+            <!-- Columna 3: Para contratos anteriores a 2023 (ocupa el ancho total) -->
+            <div class="advanced-results-section" id="advancedResults">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> Para contratos anteriores a 1 de noviembre de 2023</h2>
+                
+                <div class="advanced-columns">
+                    <!-- Columna 1: Máximo horas antes de consolidación -->
+                    <div class="advanced-column">
+                        <div class="result-label">Máximo horas antes de consolidación</div>
+                        <div class="result-value" id="maxAntesConsolidacion">1792.0 h</div>
+                        <div class="result-percentage" id="maxAntesPorcentaje">100.0% de 1792h máximo</div>
+                        <div class="result-contrato"> Contrato con 60 % Horas compementarias + 30 % horas complementarias voluntarias</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barAntes"></div>
+                            <div class="bar-value"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Columna 2: Máximo horas después de consolidación -->
+                    <div class="advanced-column">
+                        <div class="result-label">Máximo horas después de consolidación</div>
+                        <div class="result-value" id="maxDespuesConsolidacion">1672.0 h</div>
+                        <div class="result-percentage" id="maxDespuesPorcentaje">93.3% de 1792h máximo</div>
+                        <div class="result-contrato"> Nuevo contrato con 30 % Horas compementarias + 30 % horas complementarias voluntarias</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="barDespues"></div>
+                            <div class="bar-value"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Horas realizadas en 2024 -->
+                <div class="hours-realized-2024">
+                    <div class="result-label">Horas realizadas en 2024</div>
+                    <div class="result-value" id="horasRealizadas2024">1285 h</div>
+                    <div class="result-percentage" id="horasRealizadasPorcentaje">71.7% de 1792h máximo</div>
+                </div>
+                
+                <div class="alert" id="horasRestantesAlert">
+                    <h3><i class="fas fa-exclamation-circle"></i> Horas restantes disponibles</h3>
+                    <p>Respecto a la jornada realizada en 2024 aún podrías realizar <span id="horasRestantes" class="max-limit">387</span> horas.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Calculadora basada en la normativa laboral española sobre horas complementarias | 
+                <i class="far fa-copyright"></i> 2023 - Desarrollado con fines informativos</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos del DOM
+            const horasAnualesInput = document.getElementById('horasAnuales');
+            const horasComplementariasInput = document.getElementById('horasComplementarias');
+            const contratoAnteriorCheck = document.getElementById('contratoAnterior');
+            const calcularBtn = document.getElementById('calcular');
+            
+            // Elementos de resultados básicos
+            const jornadaSemanalEl = document.getElementById('jornadaSemanal');
+            const horasConsolidarEl = document.getElementById('horasConsolidar');
+            const nuevoContratoEl = document.getElementById('nuevoContrato');
+            const nuevaJornadaEl = document.getElementById('nuevaJornada');
+            
+            // Elementos de resultados avanzados
+            const maxAntesConsolidacionEl = document.getElementById('maxAntesConsolidacion');
+            const maxDespuesConsolidacionEl = document.getElementById('maxDespuesConsolidacion');
+            const horasRealizadas2024El = document.getElementById('horasRealizadas2024');
+            const horasRestantesEl = document.getElementById('horasRestantes');
+            const advancedResultsSection = document.getElementById('advancedResults');
+            const horasRestantesAlert = document.getElementById('horasRestantesAlert');
+            
+            // Barras de progreso
+            const barAntes = document.getElementById('barAntes');
+            const barDespues = document.getElementById('barDespues');
+            
+            // Inicializar calculadora
+            calcular();
+            
+            // Event listeners
+            calcularBtn.addEventListener('click', calcular);
+            horasAnualesInput.addEventListener('input', calcular);
+            horasComplementariasInput.addEventListener('input', calcular);
+            contratoAnteriorCheck.addEventListener('change', calcular);
+            
+            // Función principal de cálculo
+            function calcular() {
+                // Obtener valores de entrada
+                const horasAnuales = parseFloat(horasAnualesInput.value) || 0;
+                const horasComplementarias = parseFloat(horasComplementariasInput.value) || 0;
+                const esAnterior2023 = contratoAnteriorCheck.checked;
+                
+                // Calcular valores según el Excel
+                const jornadaSemanal = horasAnuales / 45;
+                const horasConsolidar = horasComplementarias * 0.2;
+                const nuevoContratoAnual = horasAnuales + horasConsolidar;
+                const nuevaJornadaSemanal = nuevoContratoAnual / 45;
+                
+                // Calcular máximos (solo si es anterior a 2023)
+                let maxAntesConsolidacion = horasAnuales * 1.9;
+                let maxDespuesConsolidacion = nuevoContratoAnual * 1.6;
+                const horasRealizadas2024 = horasAnuales + horasComplementarias;
+                
+                // Aplicar límite máximo de 1792 horas
+                const LIMITE_MAXIMO = 1792;
+                maxAntesConsolidacion = Math.min(maxAntesConsolidacion, LIMITE_MAXIMO);
+                maxDespuesConsolidacion = Math.min(maxDespuesConsolidacion, LIMITE_MAXIMO);
+                
+                // Calcular horas restantes
+                let horasRestantes = maxDespuesConsolidacion - horasRealizadas2024;
+                horasRestantes = Math.max(0, Math.min(horasRestantes, LIMITE_MAXIMO - horasRealizadas2024));
+                
+                // Actualizar UI - Resultados básicos (siempre visibles)
+                jornadaSemanalEl.textContent = jornadaSemanal.toFixed(2) + " h/semana";
+                horasConsolidarEl.textContent = Math.round(horasConsolidar) + " h";
+                nuevoContratoEl.textContent = Math.round(nuevoContratoAnual) + " h";
+                nuevaJornadaEl.textContent = nuevaJornadaSemanal.toFixed(2) + " h/semana";
+                
+                // Mostrar/ocultar sección para contratos anteriores a 2023
+                if (esAnterior2023) {
+                    advancedResultsSection.style.display = 'block';
+                    
+                    // Calcular porcentajes para mostrar
+                    const porcentajeAntes = (maxAntesConsolidacion / LIMITE_MAXIMO) * 100;
+                    const porcentajeDespues = (maxDespuesConsolidacion / LIMITE_MAXIMO) * 100;
+                    const porcentajeRealizadas = (horasRealizadas2024 / LIMITE_MAXIMO) * 100;
+                    
+                    // Actualizar valores para contratos anteriores a 2023
+                    // Máximo horas antes de consolidación
+                    maxAntesConsolidacionEl.textContent = maxAntesConsolidacion.toFixed(1) + " h";
+                    document.getElementById('maxAntesPorcentaje').textContent = 
+                        porcentajeAntes.toFixed(1) + "% de " + LIMITE_MAXIMO + "h máximo";
+                    
+                    // Máximo horas después de consolidación
+                    maxDespuesConsolidacionEl.textContent = maxDespuesConsolidacion.toFixed(1) + " h";
+                    document.getElementById('maxDespuesPorcentaje').textContent = 
+                        porcentajeDespues.toFixed(1) + "% de " + LIMITE_MAXIMO + "h máximo";
+                    
+                    // Horas realizadas en 2024
+                    horasRealizadas2024El.textContent = horasRealizadas2024 + " h";
+                    document.getElementById('horasRealizadasPorcentaje').textContent = 
+                        porcentajeRealizadas.toFixed(1) + "% de " + LIMITE_MAXIMO + "h máximo";
+                    
+                    // Actualizar horas restantes
+                    horasRestantesEl.textContent = horasRestantes.toFixed(0);
+                    
+                    // Actualizar barras de progreso
+                    barAntes.style.width = Math.min(porcentajeAntes, 100) + '%';
+                    barDespues.style.width = Math.min(porcentajeDespues, 100) + '%';
+                    
+                    // Cambiar color de la barra si se supera el 100%
+                    if (porcentajeAntes >= 100) {
+                        barAntes.style.backgroundColor = 'var(--accent)';
+                    } else {
+                        barAntes.style.backgroundColor = 'var(--secondary)';
+                    }
+                    
+                    if (porcentajeDespues >= 100) {
+                        barDespues.style.backgroundColor = 'var(--accent)';
+                    } else {
+                        barDespues.style.backgroundColor = 'var(--secondary)';
+                    }
+                    
+                    // Cambiar color de alerta según horas restantes
+                    if (horasRestantes === 0) {
+                        horasRestantesAlert.style.backgroundColor = '#f8d7da';
+                        horasRestantesAlert.style.borderLeftColor = '#dc3545';
+                        horasRestantesAlert.querySelector('h3').style.color = '#721c24';
+                    } else if (horasRestantes < 100) {
+                        horasRestantesAlert.style.backgroundColor = '#fff3cd';
+                        horasRestantesAlert.style.borderLeftColor = '#ffc107';
+                        horasRestantesAlert.querySelector('h3').style.color = '#856404';
+                    } else {
+                        horasRestantesAlert.style.backgroundColor = '#d4edda';
+                        horasRestantesAlert.style.borderLeftColor = '#28a745';
+                        horasRestantesAlert.querySelector('h3').style.color = '#155724';
+                    }
+                } else {
+                    advancedResultsSection.style.display = 'none';
+                }
+                
+                // Validar límite de 1792 horas
+                if (horasRealizadas2024 > LIMITE_MAXIMO) {
+                    alert(`¡Atención! Las horas realizadas (${horasRealizadas2024}h) superan el límite máximo de ${LIMITE_MAXIMO}h establecido por ley.`);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
